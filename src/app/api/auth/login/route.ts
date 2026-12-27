@@ -34,7 +34,8 @@ export async function POST(req: Request) {
     const res = NextResponse.json({ user: sanitizeUser(user) });
     attachSessionCookie(res, user, Boolean(parsed.data.rememberMe));
     return res;
-  } catch {
+  } catch (err) {
+    console.error('[auth/login] Login error:', err);
     return NextResponse.json({ error: 'Unable to process login request.' }, { status: 500 });
   }
 }
