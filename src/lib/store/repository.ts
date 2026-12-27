@@ -1,0 +1,91 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { generateId } from '../auth/crypto';
+import type { AuditLogEntry, AutomationLog, DatabaseState } from '../types';
+import { createSeedState } from './seed';
+
+const STORE_FILE = path.resolve(
+  process.cwd(),
+  process.env.DATA_STORE_PATH || '.data/tmpsolves-db.json'
+);
+
+// Serialized write mutex to prevent race conditions across concurrent API requests
+let writeChain: Promise<unknown> = Promise.resolve();
+let memoryCache: DatabaseState | null = null;
+
+async function ensureDir(): Promise<void> {
+  await fs.mkdir(path.dirname(STORE_FILE), { recursive: true });
+}
+
+async function persist(state: DatabaseState): Promise<void> {
+  await ensureDir();
+  const tmpFile = `${STORE_FILE}.${process.pid}.${Date.now()}.tmp`;
+  await fs.writeFile(tmpFile, JSON.stringify(state, null, 2), 'utf8');
+  await fs.rename(tmpFile, STORE_FILE);
+  memoryCache = state;
+}
+
+export async function readDb(): Promise<DatabaseState> {
+  if (memoryCache) return memoryCache;
+  try {
+    const raw = await fs.readFile(STORE_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as DatabaseState;
+    memoryCache = parsed;
+    return parsed;
+  } catch {
+    const seeded = createSeedState();
+    await persist(seeded);
+    return seeded;
+  }
+}
+
+export async function mutateDb<T>(mutator: (db: DatabaseState) => T | Promise<T>): Promise<T> {
+  const run = async (): Promise<T> => {
+    const db = await readDb();
+    const result = await mutator(db);
+    await persist(db);
+    return result;
+  };
+  const next = writeChain.then(run, run);
+  writeChain = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
+
+export function appendAudit(
+  db: DatabaseState,
+  entry: Omit<AuditLogEntry, 'id' | 'createdAt'>
+): void {
+  db.auditLogs.unshift({
+    id: generateId('aud'),
+    ...entry,
+    createdAt: new Date().toISOString(),
+  });
+  if (db.auditLogs.length > 500) {
+    db.auditLogs = db.auditLogs.slice(0, 500);
+  }
+}
+
+export function appendAutomationLog(
+  db: DatabaseState,
+  entry: Omit<AutomationLog, 'id' | 'createdAt'>
+): void {
+  db.automationLogs.unshift({
+    id: generateId('au'),
+    ...entry,
+    createdAt: new Date().toISOString(),
+  });
+  if (db.automationLogs.length > 300) {
+    db.automationLogs = db.automationLogs.slice(0, 300);
+  }
+}
+
+export function invalidateDbCache(): void {
+  memoryCache = null;
+}
+
+export function getStoreFilePath(): string {
+  return STORE_FILE;
+}
