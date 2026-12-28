@@ -5,6 +5,7 @@ out
 .env
 .env.local
 .env*.local
+.mcp.json
 *.log
 .DS_Store
 coverage

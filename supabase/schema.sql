@@ -530,5 +530,6 @@ begin
   ] loop
     execute format('alter table public.%I enable row level security;', tbl);
     execute format('revoke all on table public.%I from anon, authenticated;', tbl);
+    execute format('grant select, insert, update, delete on table public.%I to service_role;', tbl);
   end loop;
 end $$;
