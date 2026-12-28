@@ -22,10 +22,16 @@ export function SettingsView({
   const [inviteOpen, setInviteOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [title, setTitle] = useState('');
   const [role, setRole] = useState<RoleKey>('bd');
   const [waNumber, setWaNumber] = useState('');
   const [waOptIn, setWaOptIn] = useState(true);
+
+  const [editUserId, setEditUserId] = useState<string | null>(null);
+  const [editEmail, setEditEmail] = useState('');
+  const [editPassword, setEditPassword] = useState('');
+  const [editRole, setEditRole] = useState<RoleKey>('bd');
 
   const [tz, setTz] = useState(data.settings.defaultTimezone);
   const [qStart, setQStart] = useState(data.settings.quietHoursStart);
@@ -37,6 +43,7 @@ export function SettingsView({
       body: JSON.stringify({
         name,
         email,
+        password: password.trim() || undefined,
         title: title || ROLE_DEFINITIONS[role].label,
         role,
         whatsappNumber: waNumber,
@@ -51,8 +58,37 @@ export function SettingsView({
     setInviteOpen(false);
     setName('');
     setEmail('');
+    setPassword('');
     setTitle('');
-    onToast('User Invited ✓', `Temp password: ${res.data.tempPassword}`, 'emerald');
+    onToast('User Created ✓', `Email: ${email} • Password: ${res.data.tempPassword}`, 'emerald');
+    await onRefresh();
+  };
+
+  const openEditUser = (u: WorkspacePayload['users'][number]) => {
+    setEditUserId(u.id);
+    setEditEmail(u.email);
+    setEditPassword('');
+    setEditRole(u.role);
+  };
+
+  const handleSaveUserCreds = async () => {
+    if (!editUserId) return;
+    const res = await apiJson('/api/users', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        id: editUserId,
+        email: editEmail.trim(),
+        password: editPassword.trim() || undefined,
+        role: editRole,
+      }),
+    });
+    if (!res.ok) {
+      onToast('Update Failed', res.error, 'rose');
+      return;
+    }
+    setEditUserId(null);
+    setEditPassword('');
+    onToast('User Credentials Updated ✓', 'Synced with Supabase Auth.', 'emerald');
     await onRefresh();
   };
 
@@ -168,6 +204,12 @@ export function SettingsView({
                     {canManageUsers ? (
                       <>
                         <button
+                          onClick={() => openEditUser(u)}
+                          className="btn-glass rounded-lg px-2 py-1 text-[10px] font-bold text-blue-800"
+                        >
+                          Edit Login
+                        </button>
+                        <button
                           onClick={() => toggleUserPaused(u.id, u.remindersPaused)}
                           className="btn-glass rounded-lg px-2 py-1 text-[10px] font-bold"
                         >
@@ -235,6 +277,7 @@ export function SettingsView({
         <div className="space-y-3 text-xs">
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name *" className="glass-input w-full px-3 py-2 text-xs" />
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email *" className="glass-input w-full px-3 py-2 text-xs" />
+          <input value={password} onChange={(e) => setPassword(e.target.value)} type="password" placeholder="Password (leave blank to auto-generate unique)" className="glass-input w-full px-3 py-2 text-xs" />
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title (e.g., Sales Coordinator)" className="glass-input w-full px-3 py-2 text-xs" />
           <select value={role} onChange={(e) => setRole(e.target.value as RoleKey)} className="glass-input w-full px-3 py-2 text-xs">
             {Object.values(ROLE_DEFINITIONS).map((r) => (
@@ -251,6 +294,39 @@ export function SettingsView({
           <div className="flex justify-end gap-2 pt-2">
             <button onClick={() => setInviteOpen(false)} className="btn-glass rounded-xl px-4 py-2 text-xs font-bold">Cancel</button>
             <button onClick={handleInvite} className="btn-primary rounded-xl px-4 py-2 text-xs font-bold">Create & Invite</button>
+          </div>
+        </div>
+      </GlassModal>
+
+      {/* Edit User Email / Password / Role Modal */}
+      <GlassModal
+        open={Boolean(editUserId)}
+        title="Update User Login & Role"
+        subtitle="Changes sync directly to Supabase Auth."
+        onClose={() => setEditUserId(null)}
+      >
+        <div className="space-y-3 text-xs">
+          <div>
+            <label className="font-bold uppercase text-slate-600">Login Email</label>
+            <input value={editEmail} onChange={(e) => setEditEmail(e.target.value)} type="email" className="glass-input mt-1 w-full px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label className="font-bold uppercase text-slate-600">New Password (leave blank to keep current)</label>
+            <input value={editPassword} onChange={(e) => setEditPassword(e.target.value)} type="password" placeholder="Min 6 characters" className="glass-input mt-1 w-full px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label className="font-bold uppercase text-slate-600">Role Dashboard</label>
+            <select value={editRole} onChange={(e) => setEditRole(e.target.value as RoleKey)} className="glass-input mt-1 w-full px-3 py-2 text-xs">
+              {Object.values(ROLE_DEFINITIONS).map((r) => (
+                <option key={r.key} value={r.key}>
+                  {r.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button onClick={() => setEditUserId(null)} className="btn-glass rounded-xl px-4 py-2 text-xs font-bold">Cancel</button>
+            <button onClick={handleSaveUserCreds} className="btn-primary rounded-xl px-4 py-2 text-xs font-bold">Save Credentials</button>
           </div>
         </div>
       </GlassModal>

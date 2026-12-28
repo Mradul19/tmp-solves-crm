@@ -321,10 +321,6 @@ export function CommandCentreApp({ initialUser }: { initialUser: PublicUser }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/45 bg-amber-400/25 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-amber-900 backdrop-blur-md">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-600" />
-                DEMO DATA
-              </span>
               <span className="rounded-full border border-white/80 bg-white/55 px-3 py-1 text-[11px] font-bold text-slate-800">
                 {user.name} • {ROLE_DEFINITIONS[user.role]?.label || user.role}
               </span>

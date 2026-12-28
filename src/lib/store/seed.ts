@@ -19,6 +19,43 @@ function offsetDays(days: number): string {
   return new Date(Date.now() + days * 86400 * 1000).toISOString();
 }
 
+export function createCleanState(): DatabaseState {
+  const now = new Date().toISOString();
+  return {
+    version: 1,
+    settings: {
+      workspaceName: 'TMPSolves Command Centre',
+      defaultTimezone: 'Asia/Kolkata',
+      quietHoursStart: '22:30',
+      quietHoursEnd: '08:00',
+      escalationDelayHours: 2,
+      allowExternalImportApi: true,
+      updatedAt: now,
+    },
+    users: [],
+    companies: [],
+    contacts: [],
+    opportunities: [],
+    campaigns: [],
+    outreachDrafts: [],
+    tasks: [],
+    taskUpdates: [],
+    activities: [],
+    meetings: [],
+    contentItems: [],
+    episodes: [],
+    projects: [],
+    invoices: [],
+    proofAssets: [],
+    suppressions: [],
+    whatsappRules: DEFAULT_WHATSAPP_RULES.map((r) => ({ ...r })),
+    notificationDeliveries: [],
+    automationLogs: [],
+    auditLogs: [],
+    importJobs: [],
+  };
+}
+
 export function createSeedState(): DatabaseState {
   const now = new Date().toISOString();
   const demoHash = hashPassword('TmpSolves!2026');

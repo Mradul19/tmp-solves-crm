@@ -2,22 +2,13 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, Zap } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ShieldCheck, Zap } from 'lucide-react';
 import { apiJson } from '@/lib/client-types';
-
-const DEMO_ACCOUNTS = [
-  { name: 'Mradul Parmar', role: 'Admin / Founder', email: 'mradul@tmpsolves.internal', badge: 'Full Access' },
-  { name: 'Sparsh', role: 'CTO / Delivery', email: 'sparsh@tmpsolves.internal', badge: 'Delivery & Tech' },
-  { name: 'Bhumi', role: 'Business Development', email: 'bhumi@tmpsolves.internal', badge: 'Outreach & BD' },
-  { name: 'Aanya (Demo)', role: "Founder's Office", email: 'aanya@tmpsolves.internal', badge: 'Ops & Content' },
-  { name: 'Kabir (Demo)', role: 'Video Editor', email: 'kabir@tmpsolves.internal', badge: 'Video Pipeline' },
-  { name: 'Riya (Demo Viewer)', role: 'Viewer', email: 'viewer@tmpsolves.internal', badge: 'Read-Only' },
-];
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('mradul@tmpsolves.internal');
-  const [password, setPassword] = useState('TmpSolves!2026');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -29,7 +20,7 @@ export default function LoginPage() {
     setLoading(true);
     const res = await apiJson<{ user: { name: string } }>('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password, rememberMe }),
+      body: JSON.stringify({ email: email.trim(), password, rememberMe }),
     });
     setLoading(false);
     if (!res.ok) {
@@ -82,35 +73,37 @@ export default function LoginPage() {
                 </p>
               </div>
               <div className="glass-card p-3.5">
-                <div className="font-extrabold text-emerald-700">Role-Based RBAC</div>
+                <div className="font-extrabold text-emerald-700">Role-Based Access</div>
                 <p className="mt-1 text-[11px] text-slate-600">
-                  Financials & invoices redacted on the server for non-admin roles.
+                  Each email opens its assigned role dashboard with server-side redaction.
                 </p>
               </div>
               <div className="glass-card p-3.5">
-                <div className="font-extrabold text-violet-700">Supabase-Ready Auth</div>
+                <div className="font-extrabold text-violet-700">Supabase Connected</div>
                 <p className="mt-1 text-[11px] text-slate-600">
-                  Signed HTTP-only session cookies & scrypt hashing ready to swap to Supabase.
+                  Durable PostgreSQL storage with Row Level Security & audit logging.
                 </p>
               </div>
             </div>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/45 bg-amber-400/25 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-amber-900">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-600" />
-              DEMO MODE ACTIVE
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-400/20 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-900">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              PRIVATE WORKSPACE
             </span>
-            <span>All seeded data is labeled demo data • Default TZ: Asia/Kolkata (IST)</span>
+            <span>Authorized team members only • Timezone: Asia/Kolkata (IST)</span>
           </div>
         </section>
 
-        {/* Right Login Form + Demo Switcher */}
-        <section className="glass-modal rounded-3xl p-7 sm:p-9 lg:col-span-6">
+        {/* Right Clean Login Form (No listed names or shared passwords) */}
+        <section className="glass-modal flex flex-col justify-center rounded-3xl p-7 sm:p-9 lg:col-span-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-black text-slate-900">Sign in to workspace</h2>
-              <p className="mt-0.5 text-xs text-slate-600">Use your team email and password.</p>
+              <h2 className="text-xl font-black text-slate-900">Sign in to your account</h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Enter your assigned email and password to open your role dashboard.
+              </p>
             </div>
             <ShieldCheck className="h-6 w-6 text-emerald-600" />
           </div>
@@ -136,7 +129,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="glass-input w-full py-2.5 pl-10 pr-4 text-sm font-medium"
-                  placeholder="name@tmpsolves.internal"
+                  placeholder="you@company.com"
                 />
               </div>
             </div>
@@ -156,7 +149,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="glass-input w-full py-2.5 pl-10 pr-10 text-sm font-medium"
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                 />
                 <button
                   type="button"
@@ -179,7 +172,7 @@ export default function LoginPage() {
                 />
                 Keep me signed in (7 days)
               </label>
-              <span className="text-[11px] font-semibold text-slate-500">HTTP-only Session</span>
+              <span className="text-[11px] font-semibold text-slate-500">Encrypted Session</span>
             </div>
 
             <button
@@ -187,51 +180,13 @@ export default function LoginPage() {
               disabled={loading}
               className="btn-primary w-full rounded-xl py-3 text-sm font-extrabold tracking-wide"
             >
-              {loading ? 'Signing in...' : 'Sign In to Command Centre →'}
+              {loading ? 'Signing in...' : 'Sign In →'}
             </button>
           </form>
 
-          {/* Demo Accounts Quick-Fill */}
-          <div className="mt-6 border-t border-white/60 pt-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
-                <Sparkles className="h-3.5 w-3.5 text-rose-600" />
-                Demo Accounts (Click to Fill)
-              </div>
-              <span className="rounded-md bg-white/70 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                Password: <code className="font-mono">TmpSolves!2026</code>
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const selected = email === acc.email;
-                return (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setPassword('TmpSolves!2026');
-                      setError('');
-                    }}
-                    className={`rounded-xl border p-2.5 text-left transition ${
-                      selected
-                        ? 'border-rose-500/60 bg-rose-500/12 shadow-sm'
-                        : 'border-white/80 bg-white/50 hover:bg-white/80'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="truncate text-xs font-extrabold text-slate-900">{acc.name}</span>
-                      <span className="shrink-0 rounded-full bg-white/80 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-700">
-                        {acc.badge}
-                      </span>
-                    </div>
-                    <div className="truncate text-[10px] font-medium text-slate-600">{acc.role}</div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <p className="mt-6 text-center text-[11px] font-medium text-slate-500">
+            Need access or a password reset? Contact your workspace Admin.
+          </p>
         </section>
       </div>
     </main>

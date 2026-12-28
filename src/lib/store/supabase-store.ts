@@ -25,7 +25,7 @@ import type {
   WorkspaceSettings,
 } from '../types';
 import { createSupabaseAdminClient } from '../supabase/server';
-import { createSeedState } from './seed';
+import { createCleanState } from './seed';
 
 // Generic snake_case <-> camelCase helpers for flat row mappings
 function num(v: unknown, fallback = 0): number {
@@ -1032,32 +1032,12 @@ async function selectTable(client: SupabaseClient, table: string, orderBy?: stri
 
 export async function seedSupabaseDatabase(client?: SupabaseClient): Promise<DatabaseState> {
   const sb = client || createSupabaseAdminClient();
-  const seed = createSeedState();
+  const clean = createCleanState();
 
-  await upsertTable(sb, 'workspace_settings', [mapSettings.toDb(seed.settings)]);
-  await upsertTable(sb, 'users', seed.users.map(mapUser.toDb));
-  await upsertTable(sb, 'companies', seed.companies.map(mapCompany.toDb));
-  await upsertTable(sb, 'contacts', seed.contacts.map(mapContact.toDb));
-  await upsertTable(sb, 'opportunities', seed.opportunities.map(mapOpportunity.toDb));
-  await upsertTable(sb, 'outreach_campaigns', seed.campaigns.map(mapCampaign.toDb));
-  await upsertTable(sb, 'outreach_drafts', seed.outreachDrafts.map(mapDraft.toDb));
-  await upsertTable(sb, 'tasks', seed.tasks.map(mapTask.toDb));
-  await upsertTable(sb, 'task_updates', seed.taskUpdates.map(mapTaskUpdate.toDb));
-  await upsertTable(sb, 'activities', seed.activities.map(mapActivity.toDb));
-  await upsertTable(sb, 'meetings', seed.meetings.map(mapMeeting.toDb));
-  await upsertTable(sb, 'content_items', seed.contentItems.map(mapContent.toDb));
-  await upsertTable(sb, 'episodes', seed.episodes.map(mapEpisode.toDb));
-  await upsertTable(sb, 'projects', seed.projects.map(mapProject.toDb));
-  await upsertTable(sb, 'invoices', seed.invoices.map(mapInvoice.toDb));
-  await upsertTable(sb, 'proof_assets', seed.proofAssets.map(mapProof.toDb));
-  await upsertTable(sb, 'suppressions', seed.suppressions.map(mapSuppression.toDb));
-  await upsertTable(sb, 'whatsapp_rules', seed.whatsappRules.map(mapRule.toDb));
-  await upsertTable(sb, 'notification_deliveries', seed.notificationDeliveries.map(mapNotification.toDb));
-  await upsertTable(sb, 'automation_logs', seed.automationLogs.map(mapAutomationLog.toDb));
-  await upsertTable(sb, 'audit_logs', seed.auditLogs.map(mapAuditLog.toDb));
-  await upsertTable(sb, 'import_jobs', seed.importJobs.map(mapImportJob.toDb));
+  await upsertTable(sb, 'workspace_settings', [mapSettings.toDb(clean.settings)]);
+  await upsertTable(sb, 'whatsapp_rules', clean.whatsappRules.map(mapRule.toDb));
 
-  return seed;
+  return clean;
 }
 
 export async function loadDatabaseFromSupabase(): Promise<DatabaseState> {
@@ -1118,7 +1098,7 @@ export async function loadDatabaseFromSupabase(): Promise<DatabaseState> {
 
   return {
     version: 1,
-    settings: settingsRows[0] ? mapSettings.fromDb(settingsRows[0]) : createSeedState().settings,
+    settings: settingsRows[0] ? mapSettings.fromDb(settingsRows[0]) : createCleanState().settings,
     users: userRows.map(mapUser.fromDb),
     companies: companyRows.map(mapCompany.fromDb),
     contacts: contactRows.map(mapContact.fromDb),
