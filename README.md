@@ -68,14 +68,28 @@ See `.env.example` for the full reference:
 
 ---
 
-## 5. Connecting Supabase (Phase 2)
+## 5. Connecting Your Supabase Backend (Production Durable Storage)
 
-The entire UI, authentication boundary, RBAC, and repository layer are structured for a clean swap:
+The app automatically switches from local JSON/tmp storage to **Supabase PostgreSQL** as soon as these 3 environment variables are set:
 
-1. Apply `supabase/schema.sql` to your Supabase PostgreSQL database.
-2. Install `@supabase/supabase-js` and `@supabase/ssr`.
-3. Swap `src/lib/auth/provider.ts` to use the Supabase Auth adapter (`src/lib/auth/supabase-adapter.ts`).
-4. Replace `src/lib/store/repository.ts` file persistence with Supabase Postgres queries and Row-Level Security (RLS) policies.
+1. Create a new project in your Supabase account.
+2. Open **SQL Editor** → paste the entire contents of [supabase/schema.sql](supabase/schema.sql) → click **Run**.
+   - Creates all **22 normalized tables** with indexes, foreign keys, and **Row Level Security (RLS)** enabled.
+   - Revokes direct `anon`/`authenticated` PostgREST access so all data flows securely through our authenticated Next.js API routes with RBAC & financial redaction.
+3. In **Project Settings → API**, copy your credentials into `.env.local` (and **Vercel → Settings → Environment Variables**):
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
+   SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_SECRET_KEY
+   SESSION_SECRET=YOUR_RANDOM_32_BYTE_HEX_SECRET
+   ```
+   *(Never prefix `SUPABASE_SERVICE_ROLE_KEY` with `NEXT_PUBLIC_`.)*
+4. Redeploy (or restart `npm run dev`). On the **first request**, the app automatically seeds all demo tables in Supabase if `workspace_settings` and `users` are empty.
+5. Verify connectivity anytime at **`GET /api/health`** — confirm `"supabaseConnected": true` and `"database": "supabase_postgres"`.
+6. *(Optional)* Sync users into native **Supabase Auth (`auth.users`)** with:
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/sync-supabase-auth.mjs
+   ```
 
 ---
 

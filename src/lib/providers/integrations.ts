@@ -1,3 +1,5 @@
+import { isSupabaseAuthConfigured, isSupabaseDbConfigured } from '../supabase/server';
+
 /**
  * Provider-ready interfaces for Email, Calendar (Google Calendar / Calendly), and AI Research.
  * All run in mock/tracking mode until external API credentials are configured.
@@ -29,8 +31,8 @@ export interface AIResearchProvider {
 
 export function getProviderStatuses() {
   return {
-    auth: process.env.NEXT_PUBLIC_SUPABASE_URL ? 'supabase' : 'local_scrypt_cookie',
-    database: process.env.DATABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL ? 'supabase_ready' : 'local_json_store',
+    auth: isSupabaseAuthConfigured() ? 'supabase_auth' : 'local_scrypt_cookie',
+    database: isSupabaseDbConfigured() ? 'supabase_postgres' : 'local_json_store',
     whatsapp:
       (process.env.WHATSAPP_PROVIDER || 'mock').toLowerCase() === 'meta' &&
       process.env.WHATSAPP_PHONE_NUMBER_ID &&
