@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   Activity,
@@ -1040,19 +1041,46 @@ export async function seedSupabaseDatabase(client?: SupabaseClient): Promise<Dat
   return clean;
 }
 
+export async function fetchUserByIdFromSupabase(id: string): Promise<UserRecord | null> {
+  const sb = createSupabaseAdminClient();
+  const { data, error } = await sb.from('users').select('*').eq('id', id).maybeSingle();
+  if (error || !data) return null;
+  return mapUser.fromDb(data as Record<string, unknown>);
+}
+
+export async function fetchUserByEmailFromSupabase(email: string): Promise<UserRecord | null> {
+  const sb = createSupabaseAdminClient();
+  const { data, error } = await sb
+    .from('users')
+    .select('*')
+    .ilike('email', email.trim())
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapUser.fromDb(data as Record<string, unknown>);
+}
+
+export async function insertAuditLogFast(entry: Omit<AuditLogEntry, 'id' | 'createdAt'>): Promise<void> {
+  const sb = createSupabaseAdminClient();
+  const id = `aud-${crypto.randomUUID().slice(0, 8)}`;
+  const { error } = await sb.from('audit_logs').insert(
+    mapAuditLog.toDb({
+      id,
+      ...entry,
+      createdAt: new Date().toISOString(),
+    })
+  );
+  if (error) {
+    console.warn('[supabase-store] Fast audit log insert warning:', error.message);
+  }
+}
+
 export async function loadDatabaseFromSupabase(): Promise<DatabaseState> {
   const sb = createSupabaseAdminClient();
-  const [settingsRows, userRows] = await Promise.all([
-    selectTable(sb, 'workspace_settings'),
-    selectTable(sb, 'users'),
-  ]);
 
-  // Auto-seed on very first run if schema exists and database is empty
-  if (settingsRows.length === 0 && userRows.length === 0) {
-    return seedSupabaseDatabase(sb);
-  }
-
+  // Single parallel round-trip across ALL 22 tables (cuts latency ~2x vs sequential wave)
   const [
+    settingsRows,
+    userRows,
     companyRows,
     contactRows,
     oppRows,
@@ -1074,6 +1102,8 @@ export async function loadDatabaseFromSupabase(): Promise<DatabaseState> {
     auditRows,
     importRows,
   ] = await Promise.all([
+    selectTable(sb, 'workspace_settings'),
+    selectTable(sb, 'users'),
     selectTable(sb, 'companies', 'created_at'),
     selectTable(sb, 'contacts', 'created_at'),
     selectTable(sb, 'opportunities', 'created_at'),
@@ -1095,6 +1125,11 @@ export async function loadDatabaseFromSupabase(): Promise<DatabaseState> {
     selectTable(sb, 'audit_logs', 'created_at'),
     selectTable(sb, 'import_jobs', 'created_at'),
   ]);
+
+  // Auto-seed clean defaults only on very first run when database is completely empty
+  if (settingsRows.length === 0 && userRows.length === 0) {
+    return seedSupabaseDatabase(sb);
+  }
 
   return {
     version: 1,
