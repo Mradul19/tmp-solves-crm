@@ -8,6 +8,7 @@ import {
   Calendar,
   CheckSquare,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
   MessageSquare,
@@ -363,8 +364,9 @@ export function CommandCentreApp({ initialUser }: { initialUser: PublicUser }) {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           {loading || !data ? (
-            <div className="glass-panel flex h-64 items-center justify-center text-sm font-bold text-slate-700">
-              Loading TMPSolves Command Centre...
+            <div className="glass-panel flex h-64 flex-col items-center justify-center gap-3 text-sm font-bold text-slate-700">
+              <Loader2 className="h-7 w-7 animate-spin text-rose-600" />
+              <span>Loading TMPSolves Command Centre...</span>
             </div>
           ) : (
             <>

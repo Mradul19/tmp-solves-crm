@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { GlassBackground } from '@/components/GlassBackground';
+import { GlobalLoader } from '@/components/ui/GlobalLoader';
 
 export const metadata: Metadata = {
   title: 'TMPSolves Command Centre',
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased selection:bg-rose-500/20 selection:text-rose-800">
         <GlassBackground />
+        <GlobalLoader />
         <div className="relative z-10 min-h-screen w-full">{children}</div>
       </body>
     </html>

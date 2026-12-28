@@ -1,3 +1,4 @@
+import { beginGlobalLoad, endGlobalLoad, inferLoadingLabel } from './loading';
 import type {
   Activity,
   AuditLogEntry,
@@ -98,6 +99,9 @@ export async function apiJson<T = unknown>(
   url: string,
   options?: RequestInit
 ): Promise<{ ok: true; data: T } | { ok: false; error: string; status: number; raw?: unknown }> {
+  const method = (options?.method || 'GET').toUpperCase();
+  const isMutation = method !== 'GET' && method !== 'HEAD';
+  const loadId = beginGlobalLoad(inferLoadingLabel(url, method), isMutation);
   try {
     const res = await fetch(url, {
       ...options,
@@ -123,5 +127,7 @@ export async function apiJson<T = unknown>(
       error: err instanceof Error ? err.message : 'Network error',
       status: 0,
     };
+  } finally {
+    endGlobalLoad(loadId);
   }
 }

@@ -269,3 +269,20 @@ body {
   background: rgba(30, 58, 138, 0.24);
   border-radius: 9999px;
 }
+
+@keyframes loadingBarSweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.loading-bar-sweep {
+  animation: loadingBarSweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+body.app-is-mutating {
+  cursor: progress;
+}

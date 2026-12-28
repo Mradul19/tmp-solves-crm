@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, Zap } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, Zap } from 'lucide-react';
 import { apiJson } from '@/lib/client-types';
 
 export default function LoginPage() {
@@ -178,9 +178,16 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full rounded-xl py-3 text-sm font-extrabold tracking-wide"
+              className="btn-primary flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-extrabold tracking-wide"
             >
-              {loading ? 'Signing in...' : 'Sign In →'}
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                'Sign In →'
+              )}
             </button>
           </form>
 
