@@ -55,7 +55,7 @@ export default function LoginPage() {
             <p className="mt-3 text-sm leading-relaxed text-slate-700">
               Built for Mradul Parmar and team to keep <strong>TMPSolves</strong>,{' '}
               <strong>The Mradul Parmar Show</strong>, <strong>Tank To Table</strong>, and{' '}
-              <strong>Cap Table</strong> strictly separated across pipelines while sharing one
+              <strong>25th Hour</strong> strictly separated across pipelines while sharing one
               verified contact graph.
             </p>
 

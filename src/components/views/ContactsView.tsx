@@ -326,7 +326,7 @@ export function ContactsView({
             <option value="tmpsolves">TMPSolves</option>
             <option value="mpshow">The Mradul Parmar Show</option>
             <option value="tanktotable">Tank To Table</option>
-            <option value="captable">Cap Table</option>
+            <option value="captable">25th Hour</option>
           </select>
           <div className="flex justify-end gap-2 pt-2">
             <button onClick={() => setCreateOpen(false)} className="btn-glass rounded-xl px-4 py-2 text-xs font-bold">

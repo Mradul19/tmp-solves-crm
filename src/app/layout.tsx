@@ -6,7 +6,7 @@ import { GlobalLoader } from '@/components/ui/GlobalLoader';
 export const metadata: Metadata = {
   title: 'TMPSolves Command Centre',
   description:
-    'Internal operating system for TMPSolves, The Mradul Parmar Show, Tank To Table, and Cap Table.',
+    'Internal operating system for TMPSolves, The Mradul Parmar Show, Tank To Table, and 25th Hour.',
 };
 
 export const viewport: Viewport = {

@@ -187,7 +187,7 @@ export function MeetingsView({
               <option value="tmpsolves">TMPSolves</option>
               <option value="mpshow">The Mradul Parmar Show</option>
               <option value="tanktotable">Tank To Table</option>
-              <option value="captable">Cap Table</option>
+              <option value="captable">25th Hour</option>
             </select>
             <select value={meetingType} onChange={(e) => setMeetingType(e.target.value as Meeting['meetingType'])} className="glass-input px-3 py-2 text-xs">
               <option value="sales_call">Sales Call (auto-prep)</option>

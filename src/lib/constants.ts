@@ -27,8 +27,8 @@ export const VENTURES: Record<VentureKey, Venture> = {
   },
   captable: {
     id: 'captable',
-    label: 'Cap Table',
-    shortLabel: 'Cap Table',
+    label: '25th Hour',
+    shortLabel: '25th Hour',
     description: 'Curated founder community, private dinners & events.',
     badgeClass: 'bg-emerald-600/15 text-emerald-800 border-emerald-600/30',
     accentHex: '#059669',

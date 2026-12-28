@@ -467,7 +467,7 @@ export function TasksView({
                 <option value="tmpsolves">TMPSolves</option>
                 <option value="mpshow">The Mradul Parmar Show</option>
                 <option value="tanktotable">Tank To Table</option>
-                <option value="captable">Cap Table</option>
+                <option value="captable">25th Hour</option>
               </select>
             </div>
             <div>

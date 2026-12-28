@@ -165,7 +165,7 @@ export interface Opportunity {
   introSource?: string;
   collabStatus?: 'pending' | 'confirmed' | 'posted';
   sponsorRelevance?: string;
-  // Cap Table specific
+  // 25th Hour specific
   eventName?: string;
   attended?: boolean;
   createdBy: string;
